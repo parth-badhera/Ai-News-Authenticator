@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "AI News Authenticator",
+  "version": "1.0",
+  "description": "Check news credibility using AI",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost:5000/*"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}

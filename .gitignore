@@ -1,13 +1,14 @@
 # Node
 node_modules/
+backend/node-backend/node_modules/
 
 # Python
 venv/
 __pycache__/
 *.pyc
 
-# Env
+# Environment
 .env
 
-# Logs
-npm-debug.log*
+# Large datasets
+backend/python-ai/data/

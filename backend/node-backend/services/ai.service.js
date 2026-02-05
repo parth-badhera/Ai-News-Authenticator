@@ -1,9 +1,11 @@
-import axios from "axios";
+const axios = require("axios");
 
-export const sendToAI = async (text) => {
+const sendToAI = async (text) => {
   const response = await axios.post(
     "http://localhost:8001/analyze",
     { text }
   );
   return response.data;
 };
+
+module.exports = { sendToAI };

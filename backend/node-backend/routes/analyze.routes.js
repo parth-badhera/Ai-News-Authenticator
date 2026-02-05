@@ -1,7 +1,8 @@
-import express from "express";
-import { analyzeNews } from "../controllers/analyze.controller.js";
+const express = require("express");
+const { analyzeNews } = require("../controllers/analyze.controller");
 
 const router = express.Router();
+
 router.post("/", analyzeNews);
 
-export default router;
+module.exports = router;

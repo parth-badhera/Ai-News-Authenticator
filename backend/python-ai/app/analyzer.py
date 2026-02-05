@@ -1,37 +1,42 @@
+import joblib
+import os
+
+# Load ML artifacts only once (important for performance)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MODEL_PATH = os.path.join(BASE_DIR, "ml", "model.pkl")
+VECTORIZER_PATH = os.path.join(BASE_DIR, "ml", "vectorizer.pkl")
+
+model = joblib.load(MODEL_PATH)
+vectorizer = joblib.load(VECTORIZER_PATH)
+
+
 def analyze_news(text: str):
-    score = 100
-    reasons = []
-    lower = text.lower()
+    """
+    Analyze news credibility using a trained ML model.
+    Returns probabilistic credibility score.
+    """
 
-    sensational = [
-        "breaking",
-        "shocking",
-        "you won't believe",
-        "exposed",
-        "viral"
-    ]
+    # Transform text into vector
+    X = vectorizer.transform([text])
 
-    for word in sensational:
-        if word in lower:
-            score -= 10
-            reasons.append(f"Sensational phrase detected: {word}")
+    # Probability that news is REAL
+    prob_real = model.predict_proba(X)[0][1]
 
-    if sum(c.isupper() for c in text) / len(text) > 0.3:
-        score -= 15
-        reasons.append("Too many capital letters")
+    # Convert probability to score (0–100)
+    credibility_score = int(prob_real * 100)
 
-    if "http" not in lower and "source" not in lower:
-        score -= 15
-        reasons.append("No sources mentioned")
-
-    verdict = (
-        "Likely credible" if score >= 70
-        else "Suspicious" if score >= 40
-        else "Likely fake or misleading"
-    )
+    # Verdict mapping
+    if credibility_score >= 70:
+        verdict = "Likely credible"
+    elif credibility_score >= 40:
+        verdict = "Suspicious"
+    else:
+        verdict = "Likely fake or misleading"
 
     return {
-        "credibility_score": max(score, 0),
+        "credibility_score": credibility_score,
         "verdict": verdict,
-        "reasons": reasons
+        "confidence": round(prob_real, 3),
+        "model": "logistic_regression_v1"
     }
